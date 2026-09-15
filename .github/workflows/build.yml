@@ -64,13 +64,13 @@ jobs:
 
           # iOS builds (device arm64 and universal simulator)
           - name: 📱 iOS Debug
-            os: macos-14
+            os: macos-15
             platform: ios
             target: template_debug
             arch: arm64
 
           - name: 📱 iOS Release
-            os: macos-14
+            os: macos-15
             platform: ios
             target: template_release
             arch: arm64
