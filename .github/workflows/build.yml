@@ -62,6 +62,19 @@ jobs:
             target: template_release
             arch: universal
 
+          # iOS builds (device arm64 and universal simulator)
+          - name: 📱 iOS Debug
+            os: macos-14
+            platform: ios
+            target: template_debug
+            arch: arm64
+
+          - name: 📱 iOS Release
+            os: macos-14
+            platform: ios
+            target: template_release
+            arch: arm64
+
           # Android builds
           - name: 🤖 Android Debug (arm64)
             os: ubuntu-22.04
@@ -163,9 +176,40 @@ jobs:
         run: |
           scons platform=${{ matrix.platform }} target=${{ matrix.target }} arch=${{ matrix.arch }} -j$(nproc || sysctl -n hw.ncpu || echo 2)
 
+      - name: Build iOS simulator and package XCFramework
+        if: matrix.platform == 'ios'
+        run: |
+          scons platform=ios target=${{ matrix.target }} arch=universal ios_simulator=yes ios_xcframework -j"$(sysctl -n hw.ncpu)"
+
+      - name: Verify iOS linkage
+        if: matrix.platform == 'ios'
+        run: |
+          mode=${{ matrix.target }}
+          framework="$BIN_PATH/libgdschema.ios.${mode#template_}.xcframework"
+          for sdk in iphoneos iphonesimulator; do
+            if [ "$sdk" = iphoneos ]; then
+              archs="arm64"
+              slice="ios-arm64"
+              suffix=""
+            else
+              archs="arm64 x86_64"
+              slice="ios-arm64_x86_64-simulator"
+              suffix="-simulator"
+            fi
+            for arch in $archs; do
+              # Force the entry point into the executable to check the bundled godot-cpp symbols.
+              printf 'int main() { return 0; }\n' | xcrun --sdk "$sdk" clang++ \
+                -target "$arch-apple-ios12.0$suffix" -isysroot "$(xcrun --sdk "$sdk" --show-sdk-path)" \
+                -x c++ - -x none "$framework/$slice/"*.a \
+                -Wl,-u,_schema_library_init -o "build/ios-link-$sdk-$arch"
+            done
+          done
+
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
           name: gdschema-${{ matrix.platform }}-${{ matrix.target }}-${{ matrix.arch }}
-          path: ${{ env.BIN_PATH }}/*
+          path: |
+            ${{ env.BIN_PATH }}/*
+            !${{ env.BIN_PATH }}/*.a
           retention-days: 7

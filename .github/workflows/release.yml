@@ -77,6 +77,19 @@ jobs:
           name: gdschema-macos-template_release-universal
           path: ${{ env.ADDON_PATH }}/bin/
 
+      # iOS artifacts
+      - name: Download iOS Debug artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: gdschema-ios-template_debug-arm64
+          path: ${{ env.ADDON_PATH }}/bin/
+
+      - name: Download iOS Release artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: gdschema-ios-template_release-arm64
+          path: ${{ env.ADDON_PATH }}/bin/
+
       # Android artifacts
       - name: Download Android Debug (arm64) artifact
         uses: actions/download-artifact@v4
@@ -141,6 +154,7 @@ jobs:
             - Windows (x86_64): Debug & Release
             - Linux (x86_64): Debug & Release
             - macOS (Universal): Debug & Release
+            - iOS (arm64 device, arm64 and x86_64 simulator): Debug & Release XCFrameworks
             - Android (arm64, x86_64): Debug & Release
 
             ### ⚠️ macOS Users
