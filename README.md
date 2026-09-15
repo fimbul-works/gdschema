@@ -74,6 +74,7 @@ Alternatively you can build the binaries yourself. For the [latest versions of m
   - **Linux/macOS**: GCC 9+ or Clang 10+
 - **SCons** build system (`pip install scons`)
 - **Android**: JDK version 20 and NDK version 23.2.8568313
+- **iOS**: macOS with Xcode and the iOS device and simulator SDKs
 
 #### Step 1: Clone the Repository
 ```bash
@@ -97,8 +98,21 @@ scons platform=windows target=template_release
 scons platform=linux target=template_release
 ```
 
+#### Building for iOS
+
+Build the device library first, then build the simulator library and package both into an XCFramework:
+
+```bash
+scons platform=ios target=template_release arch=arm64
+scons platform=ios target=template_release arch=universal ios_simulator=yes ios_xcframework
+```
+
+The result is `project/addons/GDSchema/bin/libgdschema.ios.release.xcframework`. It contains an ARM64 device slice and a universal ARM64/x86_64 simulator slice, with godot-cpp included in each slice. Use `target=template_debug` in both commands to produce `libgdschema.ios.debug.xcframework`.
+
+Both builds use the godot-cpp default minimum iOS version (12.0). To change it, pass the same `ios_min_version` to both commands.
+
 #### Build Options
-- `platform`: Target (`windows`, `linux`, `macos`, `android`, etc.)
+- `platform`: Target (`windows`, `linux`, `macos`, `android`, `ios`, etc.)
 - `target`: Build type (`template_debug`, `template_release`)
 - `arch`: CPU architecture (`x86_32`, `x86_64`, `arm64`, etc.)
 - `dev_build`: Enable extra debugging (`yes`/`no`)
@@ -114,6 +128,7 @@ scons platform=linux target=template_release
 - **macOS**: ⚠️ Prebuilt binaries available for **universal** architecture.
   - **Note**: Some macOS configurations (particularly newer versions with stricter Gatekeeper policies) may prevent loading of GDExtensions generally, not just this plugin. If the extension fails to load, try building from source or test with other GDExtensions to determine if this is a system-wide issue.
 - **Android**: ✅ Prebuilt binaries available for **ARM 64-bit** and **x86 64-bit** architectures.
+- **iOS**: ✅ Static XCFrameworks for **ARM 64-bit devices** and **ARM 64-bit / x86 64-bit simulators**.
 
 ---
 

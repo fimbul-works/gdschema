@@ -25,7 +25,8 @@ def get_library_name(env):
     elif platform == 'macos':
         return f'libgdschema.{platform}.{debug_or_release}.dylib'
     elif platform == 'ios':
-        return f'libgdschema.ios.{debug_or_release}.xcframework'
+        simulator = '.simulator' if env.get('ios_simulator', False) else ''
+        return f'libgdschema.ios.{debug_or_release}.{arch}{simulator}.a'
     else:
         print(f'Unsupported platform: {platform}')
         return f'libgdschema.{platform}.{debug_or_release}.{arch}'
@@ -106,7 +107,34 @@ def get_build_path(env):
 
     # Create a unique directory name
     build_path = os.path.join('build', f"{platform}_{target}_{arch}")
+    if platform == 'ios' and env.get('ios_simulator', False):
+        build_path += '_simulator'
     return os.path.abspath(build_path)
+
+def build_ios_xcframework(env, bin_dir):
+    debug_or_release = 'release' if env['target'] == 'template_release' else 'debug'
+    library_name = f'libgdschema.ios.{debug_or_release}'
+    framework_dir = os.path.join(bin_dir, library_name + '.xcframework')
+    device_name = library_name + '.arm64.a'
+    simulator_name = library_name + '.universal.simulator.a'
+
+    # Track every output so missing framework slices are regenerated as well.
+    framework = env.Command(
+        target=[
+            os.path.join(framework_dir, 'Info.plist'),
+            os.path.join(framework_dir, 'ios-arm64', device_name),
+            os.path.join(framework_dir, 'ios-arm64_x86_64-simulator', simulator_name),
+        ],
+        source=[os.path.join(bin_dir, device_name), os.path.join(bin_dir, simulator_name)],
+        action=[
+            Delete(framework_dir),
+            'xcodebuild -create-xcframework -library "${SOURCES[0].abspath}" '
+            '-library "${SOURCES[1].abspath}" -output "${TARGETS[0].dir.abspath}"',
+        ]
+    )
+    env.NoCache(framework)
+    env.Clean(framework, framework_dir)
+    env.Alias('ios_xcframework', framework)
 
 def build_config(env, variant_dir):
     # Set up variant dir for our sources
@@ -135,7 +163,9 @@ def build_config(env, variant_dir):
     env.Append(LIBPATH=[output_lib_dir])
 
     # Build the library
-    library = env.SharedLibrary(
+    platform = env.get('platform', '')
+    builder = env.StaticLibrary if platform == 'ios' else env.SharedLibrary
+    library = builder(
         target=os.path.join(output_lib_dir, get_library_name(env)),
         source=sources
     )
@@ -145,8 +175,7 @@ def build_config(env, variant_dir):
     if not os.path.exists(bin_dir):
         os.makedirs(bin_dir)
 
-    # Handle installation differently for Windows vs other platforms
-    platform = env.get('platform', '')
+    # Handle platform-specific installation
     if platform == 'windows':
         # For Windows, install all generated files that match our library name pattern
         lib_base_name = get_library_name(env).replace('.dll', '')
@@ -171,6 +200,14 @@ def build_config(env, variant_dir):
         # Create a dummy target for the install action
         install_target = os.path.join(bin_dir, get_library_name(env))
         installed_lib = env.Command(install_target, library, install_windows_files)
+    elif platform == 'ios':
+        # Include godot-cpp in each slice so the framework is self-contained.
+        installed_lib = env.Command(
+            os.path.join(bin_dir, get_library_name(env)),
+            library + env['LIBS'],
+            'xcrun libtool -static -o $TARGET $SOURCES'
+        )
+        build_ios_xcframework(env, bin_dir)
     else:
         # For non-Windows platforms, use the standard install
         installed_lib = env.Install(bin_dir, library)
