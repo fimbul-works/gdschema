@@ -67,8 +67,8 @@ private:
 	StringName dynamic_anchor;
 
 	// Anchors in this schema's root scope (only used by root schema)
-	std::unordered_map<StringName, const Schema *> anchor_map;
-	std::unordered_map<StringName, const Schema *> dynamic_anchor_map;
+	std::unordered_map<StringName, const Schema *, StringNameHasher, StringNameEqual> anchor_map;
+	std::unordered_map<StringName, const Schema *, StringNameHasher, StringNameEqual> dynamic_anchor_map;
 
 	// Validation rules
 	mutable std::shared_ptr<ValidationRule> rules;

@@ -1,5 +1,6 @@
 #pragma once
 
+#include "../hashers.hpp"
 #include "validation_rule.hpp"
 
 #include <godot_cpp/variant/string_name.hpp>
@@ -15,7 +16,7 @@ namespace godot {
  */
 class DependentSchemasRule : public ValidationRule {
 private:
-	std::unordered_map<StringName, std::shared_ptr<ValidationRule>> dependent_schemas;
+	std::unordered_map<StringName, std::shared_ptr<ValidationRule>, StringNameHasher, StringNameEqual> dependent_schemas;
 
 public:
 	void add_schema(const StringName &trigger, std::shared_ptr<ValidationRule> rule) {
