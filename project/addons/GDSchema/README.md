@@ -1,6 +1,6 @@
 # GDSchema
 
-A full [JSON Schema Draft 2020-12](https://json-schema.org/) validation plugin for Godot 4.3. This extension brings industry-standard JSON validation directly into Godot, enabling configuration validation, and API contract enforcement.
+A full [JSON Schema Draft 2020-12](https://json-schema.org/) validation plugin for Godot 4.5. This extension brings industry-standard JSON validation directly into Godot, enabling configuration validation, and API contract enforcement.
 
 Schemas are compiled into navigable tree structures, supporting `$ref` references, schema registration, and detailed error reporting.
 
@@ -31,7 +31,7 @@ This extension is designed to integrate seamlessly with other Godot workflows, a
 
 ## Compatibility
 
-- Requires **Godot 4.3** or higher
+- Requires **Godot 4.5** or higher
 - Supported platforms:
   - Windows (x86 64-bit)
   - Linux (x86 64-bit)

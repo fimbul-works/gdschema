@@ -68,7 +68,7 @@ void Schema::_bind_methods() {
 	ClassDB::bind_static_method("Schema", D_METHOD("load_from_json", "json_string", "validate_against_meta", "assert_format"), &Schema::load_from_json, DEFVAL(false), DEFVAL(false));
 	ClassDB::bind_static_method("Schema", D_METHOD("load_from_json_file", "path", "validate_against_meta", "assert_format"), &Schema::load_from_json_file, DEFVAL(false), DEFVAL(false));
 
-	BIND_VIRTUAL_METHOD(Schema, _to_string);
+	// BIND_VIRTUAL_METHOD(Schema, _to_string);
 }
 
 namespace godot {

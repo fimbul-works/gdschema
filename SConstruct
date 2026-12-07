@@ -125,7 +125,7 @@ def build_config(env, variant_dir):
             doc_data = env.GodotCPPDocData("src/gen/doc_data.gen.cpp", source=Glob("doc_classes/*.xml"))
             sources.append(doc_data)
         except AttributeError:
-            print("Not including class reference as we're targeting a pre-4.3 baseline.")
+            print("Not including class reference as we're targeting a pre-4.5 baseline.")
 
     # Set up output directories
     output_lib_dir = os.path.join(variant_dir, 'lib')

@@ -1,10 +1,10 @@
 # GDSchema
 
-This is the **C++ GDExtension implementation** of the GDSchema plugin. It provides a full [JSON Schema Draft 2020-12](https://json-schema.org/) validation plugin for Godot 4.3 and later.
+This is the **C++ GDExtension implementation** of the GDSchema plugin. It provides a full [JSON Schema Draft 2020-12](https://json-schema.org/) validation plugin for Godot 4.5 and later.
 
 ## Version History
 
-- **2.1.0** (Current) - Full conformance with the official JSON Schema Test Suite for draft-07 and draft-2020-12, and various memory leaks fixed
+- **2.1.0** (Current) - Full conformance with the official JSON Schema Test Suite for draft-07 and draft-2020-12, and various memory leaks fixed. Ugraded minimum Godot version to 4.5.
 - **2.0.1** - Fixed `multipleOf`-rule on platforms with 32-bit floating point precision, and various memory leaks
 - **2.0.0** - Upgraded to JSON Schema Draft 2020-12, and fixed various bugs
 - **1.3.0** - Improved meta-schema handling, added `get_id`, `get_title`, `get_description`, and `get_comment` methods to the `Schema class`, and the `Schema.get_schema_from_registry` static method

@@ -27,7 +27,7 @@ void SchemaValidationResult::_bind_methods() {
 	// Static methods
 	ClassDB::bind_static_method("SchemaValidationResult", D_METHOD("success"), &SchemaValidationResult::success);
 
-	BIND_VIRTUAL_METHOD(SchemaValidationResult, _to_string);
+	// BIND_VIRTUAL_METHOD(SchemaValidationResult, _to_string);
 }
 
 Ref<SchemaValidationResult> SchemaValidationResult::from_context(const ValidationContext &context) {
